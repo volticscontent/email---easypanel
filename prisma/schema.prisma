@@ -1,0 +1,48 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["leadspf", "public"]
+}
+
+enum LeadStatus {
+  abandono
+  pagamento_pendente
+  pago
+  envio_pendente
+  enviado
+  chegou
+  contestacao
+
+  @@schema("leadspf")
+}
+
+model Client {
+  id        String     @id @default(cuid())
+  nome      String
+  email     String
+  telefone  String
+  last_data DateTime   @default(now()) @updatedAt
+  status    LeadStatus @default(pagamento_pendente)
+  set          String[]
+  produtos     String[]   @default([])
+
+  // UTMs e Tracking do UTMify
+  utm_campaign String?
+  utm_source   String?
+  utm_medium   String?
+  utm_content  String?
+  utm_term     String?
+  src          String?
+  sck          String?
+  xcod         String?
+
+  @@schema("leadspf")
+}
